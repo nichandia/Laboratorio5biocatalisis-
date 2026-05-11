@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICB-536 · Lab 5 · Dashboard de Estudio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1b2d42;
+    --teal: #00b4d8;
+    --teal2: #0077b6;
+    --gold: #f4c430;
+    --white: #f0f4f8;
+    --gray: #8d99ae;
+    --light: #e2ebf0;
+    --green: #2dc653;
+    --red: #e63946;
+    --card: #162235;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  header {
+    background: var(--navy2);
+    border-bottom: 2px solid var(--teal);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top:0; z-index:100;
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    color: var(--teal);
+    padding: 1rem 0;
+    letter-spacing: 2px;
+  }
+  .logo span { color: var(--gold); }
+  nav { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  nav button {
+    background: transparent;
+    border: 1.5px solid transparent;
+    color: var(--gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  nav button:hover { color: var(--teal); border-color: var(--teal); }
+  nav button.active { background: var(--teal); color: var(--navy); border-color: var(--teal); }
+
+  /* ── PAGES ── */
+  .page { display:none; padding: 2rem; max-width:1100px; margin:0 auto; }
+  .page.active { display:block; }
+
+  /* ── HOME ── */
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+  }
+  .hero h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    color: var(--teal);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--gray); font-size:1.05rem; margin-top: 0.8rem; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    border-radius: 12px;
+    padding: 1.8rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+  .card:hover { border-color: var(--teal); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,180,216,0.15); }
+  .card .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .card h3 { font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:0.5rem; }
+  .card p { color:var(--gray); font-size:0.88rem; line-height:1.5; }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    color: var(--teal);
+    border-left: 4px solid var(--gold);
+    padding-left: 1rem;
+    margin-bottom: 1.8rem;
+  }
+
+  /* ── THEORY ── */
+  .topic-tabs { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.5rem; }
+  .topic-tab {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    color: var(--gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .topic-tab:hover, .topic-tab.active { background: var(--teal2); color: #fff; border-color: var(--teal2); }
+
+  .topic-content { display:none; }
+  .topic-content.active { display:block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  .theory-card {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    border-radius: 12px;
+    padding: 1.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .theory-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .theory-card p, .theory-card li {
+    color: #c5d3e0;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    margin-bottom: 0.5rem;
+  }
+  .theory-card ul { padding-left: 1.4rem; }
+  .theory-card strong { color: var(--teal); }
+
+  .formula-box {
+    background: #0a1520;
+    border: 1.5px solid var(--teal);
+    border-radius: 8px;
+    padding: 1rem 1.4rem;
+    margin: 1rem 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .highlight-box {
+    background: rgba(0,180,216,0.08);
+    border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 0.9rem 1.2rem;
+    margin: 1rem 0;
+    color: var(--light);
+    font-size: 0.91rem;
+    line-height: 1.6;
+  }
+
+  .warn-box {
+    background: rgba(244,196,48,0.08);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 0.9rem 1.2rem;
+    margin: 1rem 0;
+    color: var(--light);
+    font-size: 0.91rem;
+    line-height: 1.6;
+  }
+
+  table { width:100%; border-collapse:collapse; margin-top:0.8rem; font-size:0.88rem; }
+  th { background: var(--navy2); color: var(--teal); padding: 0.6rem 0.8rem; text-align:left; font-weight:700; }
+  td { padding: 0.55rem 0.8rem; border-bottom: 1px solid #2a3f5a; color: #c5d3e0; }
+  tr:hover td { background: rgba(0,180,216,0.05); }
+
+  /* ── LAB PROTOCOL ── */
+  .steps-list { counter-reset: steps; }
+  .step-item {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem 1.4rem 5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .step-item:hover { border-color: var(--teal); }
+  .step-item::before {
+    counter-increment: steps;
+    content: counter(steps);
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--teal);
+    opacity: 0.7;
+  }
+  .step-item h4 { color: var(--gold); font-size:0.95rem; font-weight:700; margin-bottom:0.4rem; }
+  .step-item p { color:#c5d3e0; font-size:0.88rem; line-height:1.65; }
+  .step-item .detail { background: rgba(0,180,216,0.07); border-radius:6px; padding:0.6rem 0.8rem; margin-top:0.6rem; font-size:0.85rem; color:#8de0f5; }
+
+  /* ── QUIZ ── */
+  .quiz-area { max-width: 760px; margin: 0 auto; }
+  .quiz-progress { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+  .progress-bar { flex:1; height:6px; background:#2a3f5a; border-radius:3px; overflow:hidden; }
+  .progress-fill { height:100%; background: var(--teal); border-radius:3px; transition: width 0.4s ease; }
+  .progress-text { font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--gray); min-width:60px; text-align:right; }
+
+  .question-card {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    border-radius: 14px;
+    padding: 2rem;
+    margin-bottom: 1.2rem;
+  }
+  .question-number { font-size:0.78rem; font-weight:700; color:var(--teal); letter-spacing:2px; text-transform:uppercase; margin-bottom:0.8rem; }
+  .question-text { font-size:1.05rem; font-weight:600; color:var(--white); line-height:1.5; margin-bottom:1.4rem; }
+
+  .options { display:flex; flex-direction:column; gap:0.6rem; }
+  .option {
+    background: #0e1d2e;
+    border: 1.5px solid #2a3f5a;
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: #c5d3e0;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .option:hover:not(.disabled) { border-color: var(--teal); color: var(--white); background: rgba(0,180,216,0.07); }
+  .option.correct { border-color: var(--green); background: rgba(45,198,83,0.1); color: #7fffa6; }
+  .option.wrong { border-color: var(--red); background: rgba(230,57,70,0.1); color: #ffaaaa; }
+  .option.disabled { cursor: default; }
+  .option-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    min-width: 20px;
+  }
+  .option.correct .option-letter { color: var(--green); }
+  .option.wrong .option-letter { color: var(--red); }
+
+  .explanation {
+    background: rgba(0,180,216,0.07);
+    border: 1.5px solid var(--teal);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #a8d8ea;
+    line-height: 1.65;
+    display: none;
+  }
+  .explanation.show { display: block; animation: fadeIn 0.3s ease; }
+  .explanation strong { color: var(--teal); }
+
+  .quiz-nav { display:flex; justify-content:space-between; align-items:center; margin-top:1rem; }
+  .btn {
+    background: var(--teal);
+    color: var(--navy);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.7rem 1.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { background: #00d4ff; transform: translateY(-2px); }
+  .btn:disabled { opacity:0.4; cursor:default; transform:none; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--teal);
+    color: var(--teal);
+  }
+  .btn-outline:hover { background: var(--teal); color: var(--navy); }
+  .btn-gold { background: var(--gold); }
+  .btn-gold:hover { background: #f5d05e; }
+
+  /* Result screen */
+  .result-screen { text-align:center; padding: 2rem 1rem; display:none; }
+  .result-screen.show { display:block; animation: fadeIn 0.4s ease; }
+  .score-circle {
+    width: 140px; height:140px;
+    border-radius: 50%;
+    border: 4px solid var(--teal);
+    display: flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    margin: 1.5rem auto;
+    background: var(--card);
+  }
+  .score-num { font-family:'Space Mono',monospace; font-size:2.2rem; font-weight:700; color:var(--gold); }
+  .score-label { font-size:0.78rem; color:var(--gray); margin-top:0.2rem; }
+  .score-msg { font-size:1.2rem; font-weight:600; color:var(--white); margin-bottom:0.5rem; }
+  .score-sub { color:var(--gray); font-size:0.9rem; }
+
+  /* Quiz selector */
+  .quiz-selector { display:flex; flex-wrap:wrap; gap:0.8rem; margin-bottom:1.8rem; }
+  .qset-btn {
+    background: var(--card);
+    border: 1.5px solid #2a3f5a;
+    color: var(--gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .qset-btn:hover, .qset-btn.active { background: var(--teal2); color:#fff; border-color: var(--teal2); }
+
+  /* responsive */
+  @media(max-width:600px){
+    header { flex-direction:column; gap:0.5rem; padding:0.8rem 1rem; }
+    .page { padding:1.2rem; }
+    .step-item { padding:1.2rem 1rem 1.2rem 4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ICB‑536 · <span>LAB 5</span></div>
+  <nav>
+    <button class="active" onclick="showPage('home',this)">🏠 Inicio</button>
+    <button onclick="showPage('theory',this)">📚 Teoría</button>
+    <button onclick="showPage('protocol',this)">🔬 Protocolo</button>
+    <button onclick="showPage('quiz',this)">✏️ Quiz</button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Laboratorio 5<br><span>Reactor Enzimático por Lote</span></h1>
+    <p>β-galactosidasa · Hidrólisis de lactosa · Leche deslactosada</p>
+  </div>
+  <div class="cards-grid">
+    <div class="card" onclick="showPage('theory',document.querySelectorAll('nav button')[1])">
+      <div class="icon">📚</div>
+      <h3>Teoría Completa</h3>
+      <p>Reactores, cinética Michaelis-Menten, ecuaciones de diseño, parámetros de operación y más.</p>
+    </div>
+    <div class="card" onclick="showPage('protocol',document.querySelectorAll('nav button')[2])">
+      <div class="icon">🔬</div>
+      <h3>Protocolo Paso a Paso</h3>
+      <p>Montaje del reactor, sistemas de control, muestreo y cuantificación de glucosa con Glucostat.</p>
+    </div>
+    <div class="card" onclick="showPage('quiz',document.querySelectorAll('nav button')[3])">
+      <div class="icon">✏️</div>
+      <h3>Quiz Interactivo</h3>
+      <p>Pruébate con preguntas de alternativas sobre todos los temas. Obtén retroalimentación inmediata.</p>
+    </div>
+  </div>
+
+  <div class="theory-card" style="margin-top:2.5rem;">
+    <h3>🎯 Objetivo del Laboratorio</h3>
+    <p>Evaluar la eficiencia catalítica de la enzima <strong>β-galactosidasa</strong> de <em>Aspergillus oryzae</em> en la producción de <strong>leche deslactosada</strong>, operando un reactor enzimático tipo <strong>tanque agitado en modalidad discontinua (batch)</strong>.</p>
+    <div class="highlight-box" style="margin-top:1rem;">
+      <strong>Lo que vas a calcular:</strong> velocidad inicial de reacción · conversión · productividad volumétrica y específica.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     THEORY
+══════════════════════════════════════ -->
+<div class="page" id="page-theory">
+  <div class="sec-title">Teoría — Selecciona un tema</div>
+
+  <div class="topic-tabs">
+    <button class="topic-tab active" onclick="showTopic('reactor',this)">1. ¿Qué es un Reactor Enzimático?</button>
+    <button class="topic-tab" onclick="showTopic('configs',this)">2. Configuraciones</button>
+    <button class="topic-tab" onclick="showTopic('batch',this)">3. Reactor por Lote (Batch)</button>
+    <button class="topic-tab" onclick="showTopic('modelo',this)">4. Modelo de Comportamiento</button>
+    <button class="topic-tab" onclick="showTopic('ecuacion',this)">5. Ecuación de Diseño y Operación</button>
+    <button class="topic-tab" onclick="showTopic('parametros',this)">6. Parámetros: X, π, π_vol</button>
+    <button class="topic-tab" onclick="showTopic('reaccion',this)">7. La Reacción (Lactosa → Glucosa)</button>
+    <button class="topic-tab" onclick="showTopic('calculo',this)">8. Ejemplo de Cálculo</button>
+  </div>
+
+  <!-- 1 -->
+  <div class="topic-content active" id="topic-reactor">
+    <div class="theory-card">
+      <h3>🏭 ¿Qué es un Reactor Enzimático (Biorreactor)?</h3>
+      <p>Es la <strong>unidad de proceso</strong> donde una enzima convierte un sustrato (S) en producto (P) bajo condiciones controladas.</p>
+      <div class="formula-box">S —[enzima]→ P</div>
+      <p>Las condiciones que se controlan son:</p>
+      <ul>
+        <li><strong>pH</strong> — evita que la enzima se desnaturalice (pierde forma y función)</li>
+        <li><strong>Temperatura</strong> — cada enzima tiene una temperatura óptima</li>
+        <li><strong>Agitación</strong> — mezcla uniforme del sistema</li>
+        <li><strong>Alimentación/Flujos</strong> — entrada y salida de reactivos/productos</li>
+        <li><strong>Oxígeno disuelto</strong> — relevante en sistemas aerobios</li>
+        <li><strong>Potencial redox</strong> — condiciones oxidantes o reductoras del medio</li>
+      </ul>
+    </div>
+    <div class="theory-card">
+      <h3>⚙️ Criterios para seleccionar un reactor</h3>
+      <p>Para elegir el tipo de reactor correcto debes considerar:</p>
+      <ul>
+        <li><strong>Naturaleza del biocatalizador</strong> (enzima soluble vs inmovilizada)</li>
+        <li><strong>Cinética de la reacción</strong> (Michaelis-Menten, inhibición, etc.)</li>
+        <li><strong>Naturaleza de sustratos y productos</strong> (viscosidad, tamaño de molécula)</li>
+        <li><strong>Propiedades del biocatalizador</strong> (estabilidad, sensibilidad)</li>
+        <li><strong>Requerimientos de control</strong> (temperatura, pH, etc.)</li>
+      </ul>
+      <div class="warn-box">💡 Un análisis cualitativo de estos factores permite seleccionar o descartar configuraciones de reactor.</div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="topic-content" id="topic-configs">
+    <div class="theory-card">
+      <h3>🔀 Configuraciones principales de reactores enzimáticos</h3>
+      <table>
+        <tr><th>Configuración</th><th>Característica principal</th><th>Uso típico</th></tr>
+        <tr><td><strong>Tanque agitado (batch)</strong></td><td>Mezcla perfecta, operación discontinua</td><td>Lab 5 — leche deslactosada</td></tr>
+        <tr><td>Tanque agitado con recirculación</td><td>El fluido circula para mejor contacto</td><td>Alta conversión requerida</td></tr>
+        <tr><td>Tanque agitado + ultrafiltración</td><td>Separa enzima del producto continuamente</td><td>Recuperación de enzima cara</td></tr>
+        <tr><td>Tanque agitado continuo (CSTR)</td><td>Flujo continuo de entrada y salida</td><td>Producción a escala industrial</td></tr>
+        <tr><td>Lecho empacado (PBR)</td><td>Enzima inmovilizada en soporte fijo</td><td>Enzima inmovilizada estable</td></tr>
+        <tr><td>Lecho fluidizado</td><td>Partículas suspendidas por el fluido</td><td>Sustratos viscosos o sólidos</td></tr>
+      </table>
+    </div>
+    <div class="theory-card">
+      <h3>🔑 Modalidades de operación</h3>
+      <p><strong>Discontinua (Batch / por lote):</strong> Se carga el reactor, se deja reaccionar y se descarga todo al final. No hay flujo de entrada ni salida durante la reacción. ✅ Funciona con enzima soluble o inmovilizada.</p>
+      <p style="margin-top:0.8rem;"><strong>Continua:</strong> Hay un flujo constante de sustrato entrando y producto saliendo. El reactor opera en estado estacionario. Más eficiente para grandes volúmenes.</p>
+      <div class="highlight-box">En el <strong>Lab 5</strong> usamos: Tanque Agitado + Operación Discontinua + Enzima Soluble.</div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="topic-content" id="topic-batch">
+    <div class="theory-card">
+      <h3>📦 Reactor por Lote (Batch) — Tanque Agitado</h3>
+      <p>También llamado <strong>RLTA</strong> (Reactor por Lote Tanque Agitado). Es el más simple de todos.</p>
+
+      <table style="margin-top:1rem;">
+        <tr><th>✅ Ventajas</th><th>❌ Desventajas</th></tr>
+        <tr><td>Simple y flexible</td><td>Mayor costo de operación</td></tr>
+        <tr><td>Mínima instrumentación</td><td>Menor productividad volumétrica</td></tr>
+        <tr><td></td><td>Mayor trabajo de limpieza y preparación entre lotes</td></tr>
+      </table>
+
+      <div class="warn-box" style="margin-top:1rem;">
+        📌 <strong>Aplicación ideal:</strong> pequeñas producciones o productos de alto valor agregado (ej: leche deslactosada, enzimas, fármacos).
+      </div>
+    </div>
+    <div class="theory-card">
+      <h3>🏗️ Partes físicas del reactor en el lab</h3>
+      <ul>
+        <li><strong>Control de Agitación</strong> — motor que mueve el eje del agitador</li>
+        <li><strong>Eje agitador + impulsor</strong> — mezcla el contenido (tipos: paleta, hélice, turbina)</li>
+        <li><strong>Entradas</strong> — para agregar reactivos, enzima, ácido/base</li>
+        <li><strong>Tapa</strong> — cierre hermético con abrazaderas (clamps)</li>
+        <li><strong>Chaqueta (jacket)</strong> — envuelve el reactor; circula agua caliente/fría para controlar T°</li>
+        <li><strong>Soporte</strong> — estructura que sostiene el reactor</li>
+        <li><strong>Descarga</strong> — válvula inferior para vaciar el reactor</li>
+        <li><strong>Sensores</strong> — electrodo de pH + termocupla (posicionados lejos del agitador)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="topic-content" id="topic-modelo">
+    <div class="theory-card">
+      <h3>🧩 Modelo de comportamiento del reactor enzimático</h3>
+      <p>Para describir cómo opera un reactor enzimático se necesitan tres componentes:</p>
+      <ul>
+        <li><strong>Modelo Cinético</strong>: V = f(E, X) → describe la velocidad de reacción según la cantidad de enzima activa y la conversión.</li>
+        <li><strong>Modelo de Inactivación</strong>: E = f(t, T) → cómo pierde actividad la enzima con el tiempo y la temperatura.</li>
+        <li><strong>Restricciones Difusionales</strong>: η = f(S₀, φ) → si hay limitaciones de transporte de masa (relevante para enzimas inmovilizadas).</li>
+      </ul>
+      <p style="margin-top:0.8rem;">Todos estos factores se integran en el <strong>Balance de Materia</strong>, que da la ecuación maestra del reactor:</p>
+      <div class="formula-box">η · (k_cat · E(t)) / (F · K_m) = f(S₀, X)</div>
+      <div class="highlight-box">
+        <strong>Condiciones ideales asumidas en Lab 5:</strong>
+        <ul style="margin-top:0.5rem;">
+          <li>✅ Mezcla perfecta (flujo de mezcla, no pistón)</li>
+          <li>✅ Isotermo (temperatura constante = 40°C)</li>
+          <li>✅ Sin restricciones difusionales (enzima soluble)</li>
+          <li>✅ Sin pérdida de actividad catalítica durante el experimento</li>
+        </ul>
+        Esto simplifica enormemente el modelo → se usan solo la cinética M-M + balance de materia.
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="topic-content" id="topic-ecuacion">
+    <div class="theory-card">
+      <h3>📐 Ecuación de comportamiento del RLTA (cinética Michaelis-Menten)</h3>
+      <p>Para un reactor por lote con cinética de Michaelis-Menten clásica:</p>
+      <div class="formula-box">(S₀/K_m)·X − ln(1 − X) = (k·e / K_m)·t</div>
+      <p>Donde:</p>
+      <table>
+        <tr><th>Símbolo</th><th>Significado</th><th>Unidades típicas</th></tr>
+        <tr><td><strong>S₀</strong></td><td>Concentración inicial del sustrato (lactosa)</td><td>mM o moles/L</td></tr>
+        <tr><td><strong>K_m</strong></td><td>Constante de Michaelis (afinidad enzima-sustrato)</td><td>mM</td></tr>
+        <tr><td><strong>X</strong></td><td>Conversión del sustrato</td><td>adimensional (0 a 1)</td></tr>
+        <tr><td><strong>k</strong></td><td>k_cat (constante catalítica)</td><td>s⁻¹ o min⁻¹</td></tr>
+        <tr><td><strong>e</strong></td><td>Cantidad total de enzima en el reactor</td><td>moles o UI</td></tr>
+        <tr><td><strong>t</strong></td><td>Tiempo de reacción</td><td>minutos</td></tr>
+      </table>
+    </div>
+    <div class="theory-card">
+      <h3>🎯 Dos formas de usar la ecuación</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.5rem;">
+        <div class="highlight-box">
+          <strong>Ecuación de DISEÑO</strong><br>
+          Dado E (enzima), X deseada y S₀, calcula el <strong>volumen de reactor (V_R)</strong> necesario.
+        </div>
+        <div class="warn-box">
+          <strong>Ecuación de OPERACIÓN</strong><br>
+          Dado E y S₀, predice <strong>cómo evoluciona X con el tiempo</strong>. Genera curvas X vs t.
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:1rem;">
+        💡 Con S₀ &gt;&gt; K_m (exceso de sustrato), la reacción es casi de <strong>orden cero</strong> → velocidad máxima = Vmax.<br>
+        Con S₀ &lt;&lt; K_m (poco sustrato), la reacción es de <strong>primer orden</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="topic-content" id="topic-parametros">
+    <div class="theory-card">
+      <h3>📊 Parámetros de Evaluación del Reactor</h3>
+
+      <h4 style="color:var(--teal); margin-top:1rem;">1. Conversión (X)</h4>
+      <div class="formula-box">X = (S_i − S) / S_i</div>
+      <p>Fracción del sustrato inicial que se ha transformado en producto. <strong>X = 1</strong> significa conversión total; <strong>X = 0,9</strong> significa que el 90% del sustrato se convirtió.</p>
+      <ul>
+        <li>S_i = concentración inicial de sustrato (lactosa)</li>
+        <li>S = concentración de sustrato en un momento dado</li>
+      </ul>
+
+      <h4 style="color:var(--teal); margin-top:1.5rem;">2. Productividad Específica (π_esp)</h4>
+      <div class="formula-box">π_esp = P / (M_cat · t)</div>
+      <p>Cuánto producto genera <strong>cada gramo de catalizador por unidad de tiempo</strong>. Sirve para comparar qué tan eficiente es la enzima.</p>
+      <ul>
+        <li>P = masa de producto formado</li>
+        <li>M_cat = masa del catalizador (enzima)</li>
+        <li>t = tiempo de reacción</li>
+      </ul>
+
+      <h4 style="color:var(--teal); margin-top:1.5rem;">3. Productividad Volumétrica (π_vol)</h4>
+      <div class="formula-box">π_vol = P / t</div>
+      <p>Cuánto producto se forma <strong>por unidad de volumen por unidad de tiempo</strong>. No depende de la masa de catalizador, es una medida del reactor en conjunto.</p>
+      <ul>
+        <li>P = concentración de producto (masa/volumen)</li>
+        <li>t = tiempo de reacción</li>
+      </ul>
+
+      <div class="warn-box" style="margin-top:1rem;">
+        ⚠️ Un reactor batch tiene <strong>menor</strong> productividad volumétrica que uno continuo, porque hay tiempos muertos de carga, descarga y limpieza.
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="topic-content" id="topic-reaccion">
+    <div class="theory-card">
+      <h3>🥛 La Reacción: Hidrólisis de Lactosa</h3>
+      <div class="formula-box">Lactosa —[β-galactosidasa]→ Glucosa + Galactosa</div>
+      <p>La <strong>β-galactosidasa</strong> de <em>Aspergillus oryzae</em> cataliza la ruptura del enlace β-galactosídico de la lactosa, generando dos monosacáridos: <strong>glucosa</strong> y <strong>galactosa</strong>.</p>
+      <div class="highlight-box" style="margin-top:1rem;">
+        <strong>¿Por qué producir leche deslactosada?</strong><br>
+        Personas con intolerancia a la lactosa carecen de la enzima lactasa intestinal. Si se hidroliza la lactosa antes, pueden consumir leche sin problemas digestivos.
+      </div>
+    </div>
+    <div class="theory-card">
+      <h3>📌 Condiciones del Lab 5</h3>
+      <table>
+        <tr><th>Parámetro</th><th>Valor</th></tr>
+        <tr><td>Temperatura</td><td>40°C</td></tr>
+        <tr><td>Volumen de leche (reactor grande)</td><td>2 L</td></tr>
+        <tr><td>Volumen de leche (reactor pequeño)</td><td>50 mL</td></tr>
+        <tr><td>Concentración enzima en reactor</td><td>50 mg/L</td></tr>
+        <tr><td>Stock enzimático</td><td>1.000 mg/L</td></tr>
+        <tr><td>Conversión objetivo (ejemplo)</td><td>90%</td></tr>
+        <tr><td>Tiempo total</td><td>90 minutos</td></tr>
+        <tr><td>Método cuantificación glucosa</td><td>Glucostat (absorbancia 505 nm)</td></tr>
+        <tr><td>Agente para detener reacción</td><td>NaOH 200 mM (inactiva la enzima por pH alto)</td></tr>
+      </table>
+    </div>
+    <div class="theory-card">
+      <h3>🧪 ¿Qué es el Método Glucostat?</h3>
+      <p>Es un método enzimático-colorimétrico para cuantificar glucosa. La glucosa en la muestra reacciona con reactivos específicos y produce un color rosado-rojizo que se mide a <strong>505 nm</strong> de longitud de onda. A mayor absorbancia = mayor concentración de glucosa.</p>
+      <p style="margin-top:0.8rem;">Se usa una curva de calibración (absorbancia vs concentración conocida) para calcular la concentración en cada muestra.</p>
+      <div class="highlight-box">
+        <strong>Conversión ↔ Glucosa:</strong> Como 1 mol de lactosa genera 1 mol de glucosa, medir [glucosa] equivale directamente a medir cuánta lactosa se hidrolizó. La glucosa ≈ producto P.
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="topic-content" id="topic-calculo">
+    <div class="theory-card">
+      <h3>🔢 Ejemplo de Cálculo: ¿Cuánta enzima agregar al reactor?</h3>
+      <p><strong>Datos del ejemplo:</strong></p>
+      <table>
+        <tr><th>Parámetro</th><th>Valor</th></tr>
+        <tr><td>K_m</td><td>120 mM</td></tr>
+        <tr><td>k_cat</td><td>1 min⁻¹</td></tr>
+        <tr><td>Act. esp.</td><td>12.000 UI/g</td></tr>
+        <tr><td>V_reacción</td><td>1 L</td></tr>
+        <tr><td>S₀ (lactosa leche)</td><td>585 mM</td></tr>
+        <tr><td>X objetivo</td><td>95% (0,95)</td></tr>
+        <tr><td>t</td><td>120 min</td></tr>
+      </table>
+
+      <p style="margin-top:1.2rem;"><strong>Paso 1:</strong> Aplicar la ecuación de comportamiento del RLTA:</p>
+      <div class="formula-box">(k_cat · E · t) / (K_m · V_r) = (S₀/K_m)·X − ln(1 − X)</div>
+
+      <p><strong>Paso 2:</strong> Calcular el lado derecho de la ecuación:</p>
+      <div class="formula-box">(585/120)·(0,95) − ln(1 − 0,95) = 4,63 − (−2,996) = 7,627</div>
+
+      <p><strong>Paso 3:</strong> Despejar E (cantidad de enzima en moles/min):</p>
+      <div class="formula-box">E = 7,627 · K_m / (k_cat · t) = 7,627 · 120 / (1 · 120) = 7,627 mmol/min = 7.627 μmol/min</div>
+
+      <p><strong>Paso 4:</strong> Convertir a masa de enzima usando actividad específica:</p>
+      <div class="formula-box">masa_enzima = 7.627 μmol/min ÷ 12.000 UI/g = 0,636 g</div>
+
+      <div class="highlight-box" style="margin-top:1rem;">
+        ✅ <strong>Resultado:</strong> Hay que agregar <strong>0,636 g</strong> de preparado enzimático al reactor para alcanzar 95% de conversión en 2 horas bajo esas condiciones.
+      </div>
+
+      <div class="warn-box" style="margin-top:0.8rem;">
+        ⚠️ <strong>Recuerda:</strong> En el Lab 5, la actividad específica que usas es la que <strong>calculaste en el Lab anterior</strong> (Lab 2). No la inventas; la traes de tus propios resultados experimentales.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PROTOCOL
+══════════════════════════════════════ -->
+<div class="page" id="page-protocol">
+  <div class="sec-title">Protocolo Experimental — Paso a Paso</div>
+
+  <div class="theory-card" style="margin-bottom:1.5rem;">
+    <h3>🎯 Resumen del experimento</h3>
+    <p>Hidrolizar lactosa de la leche usando β-galactosidasa de <em>A. oryzae</em> en un reactor tanque agitado a 40°C, tomando muestras a lo largo del tiempo y cuantificando glucosa producida por Glucostat.</p>
+  </div>
+
+  <div class="sec-title" style="font-size:1.1rem; margin-bottom:1rem;">🔧 Parte 1: Montaje del Reactor</div>
+
+  <div class="steps-list">
+    <div class="step-item">
+      <h4>Identificar las partes del reactor</h4>
+      <p>Antes de ensamblar, reconoce: control de agitación, eje agitador, entradas/puertos, tapa, chaqueta, soporte y válvula de descarga.</p>
+    </div>
+    <div class="step-item">
+      <h4>Montar el sistema de agitación</h4>
+      <p>Conectar el eje del agitador al motor. El impulsor debe quedar sumergido en el líquido. Hay tres tipos: paleta (flujo radial), hélice (flujo axial), turbina (flujo radial).</p>
+      <div class="detail">⚙️ Verificar velocidad con tacómetro si no está calibrada.</div>
+    </div>
+    <div class="step-item">
+      <h4>Cerrar el reactor (Sistema de cierre)</h4>
+      <p>Colocar la tapa y asegurar con las abrazaderas (clamps) de forma pareja para garantizar hermeticidad.</p>
+    </div>
+    <div class="step-item">
+      <h4>Instalar sensores (pH y temperatura)</h4>
+      <p>Insertar el electrodo de pH y la termocupla por los puertos de la tapa.</p>
+      <div class="detail">⚠️ PRECAUCIÓN: posicionar los sensores lo más alejado posible del eje agitador para evitar daños.</div>
+    </div>
+    <div class="step-item">
+      <h4>Conectar el sistema de calefacción (termocirculador)</h4>
+      <p>Conectar el termocirculador a la chaqueta del reactor. El agua caliente circula alrededor del reactor distribuyendo calor uniformemente.</p>
+      <div class="detail">🌡️ Setear temperatura objetivo: 40°C.</div>
+    </div>
+    <div class="step-item">
+      <h4>Calibrar el electrodo de pH</h4>
+      <p>Calibrar con soluciones buffer pH 4 y pH 7 (y opcionalmente pH 10 para mayor linealidad). La temperatura afecta la calibración; realizarla cerca de la temperatura de operación.</p>
+    </div>
+    <div class="step-item">
+      <h4>Conectar el sistema de control de pH</h4>
+      <p>Conectar las bombas de ácido y base al reactor. El controlador inyecta automáticamente ácido o base para mantener el pH constante durante la reacción.</p>
+    </div>
+  </div>
+
+  <div class="sec-title" style="font-size:1.1rem; margin-bottom:1rem; margin-top:2rem;">⚗️ Parte 2: Operación del Reactor</div>
+
+  <div class="steps-list">
+    <div class="step-item">
+      <h4>Paso 1: Cargar el reactor con leche</h4>
+      <p>Agregar 2 L de leche descremada al reactor grande (o 50 mL al reactor pequeño con agitación magnética).</p>
+      <div class="detail">Poner en marcha el sistema de agitación y el termocirculador a 40°C.</div>
+    </div>
+    <div class="step-item">
+      <h4>Paso 2: Preparar tubos Eppendorf para muestras</h4>
+      <p>Etiquetar los tubos (M0, M1, M2, ... Mn) y agregar <strong>0,5 mL de NaOH 200 mM</strong> a cada uno. El NaOH detendrá la reacción al inactivar la enzima por el aumento de pH.</p>
+    </div>
+    <div class="step-item">
+      <h4>Paso 3: Tomar blanco de reacción (M0) a t = 0</h4>
+      <p>Una vez alcanzada la temperatura de 40°C, extraer <strong>0,5 mL</strong> de la mezcla de reacción (sin enzima aún) y agregar al tubo M0 con NaOH.</p>
+      <div class="detail">Este blanco (M0) representa la concentración de glucosa natural de la leche ANTES de agregar enzima.</div>
+    </div>
+    <div class="step-item">
+      <h4>Paso 4: Agregar la enzima → INICIO DE REACCIÓN</h4>
+      <p>Calcular el volumen del stock enzimático (1.000 mg/L) necesario para obtener <strong>50 mg/L</strong> de enzima en el reactor. Agregar bajo agitación continua.</p>
+      <div class="detail">🕐 Iniciar el cronómetro en este momento. Este es t = 0 de la reacción.</div>
+      <div class="detail" style="margin-top:0.4rem;">Ej: Para 2L a 50 mg/L: 2L × 50 mg/L = 100 mg enzima. Del stock 1000 mg/L → se toman 100 mL de stock.</div>
+    </div>
+    <div class="step-item">
+      <h4>Paso 5: Tomar muestras a los tiempos indicados</h4>
+      <p>A cada tiempo programado: extraer <strong>0,5 mL</strong> de la mezcla de reacción y depositar en el Eppendorf correspondiente con NaOH.</p>
+      <div class="detail">⏱️ Tiempos de muestreo: 2, 4, 6, 8, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90 minutos.</div>
+    </div>
+    <div class="step-item">
+      <h4>Paso 6: Cuantificar glucosa con el Método Glucostat</h4>
+      <p>Todas las muestras (M0 a Mn) se analizan por colorimetría a <strong>505 nm</strong>. Con la curva de calibración (absorbancia vs concentración de glucosa conocida) se obtiene la concentración de glucosa en cada muestra.</p>
+    </div>
+    <div class="step-item">
+      <h4>Paso 7: Calcular conversión, velocidad inicial y productividades</h4>
+      <p>Con los datos de [glucosa] en función del tiempo, calcular:</p>
+      <ul>
+        <li><strong>X</strong> = conversión a cada tiempo</li>
+        <li><strong>v₀</strong> = velocidad inicial = pendiente de [glucosa] vs t en los primeros puntos</li>
+        <li><strong>π_vol</strong> = [glucosa final] / t final</li>
+        <li><strong>π_esp</strong> = [glucosa final] × V / (M_enzima × t)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     QUIZ
+══════════════════════════════════════ -->
+<div class="page" id="page-quiz">
+  <div class="sec-title">Quiz Interactivo</div>
+
+  <div class="quiz-selector">
+    <button class="qset-btn active" onclick="loadQuiz('all',this)">📋 Todas las preguntas</button>
+    <button class="qset-btn" onclick="loadQuiz('reactor',this)">🏭 Reactor</button>
+    <button class="qset-btn" onclick="loadQuiz('cinetica',this)">📐 Cinética y Ecuaciones</button>
+    <button class="qset-btn" onclick="loadQuiz('protocolo',this)">🔬 Protocolo</button>
+    <button class="qset-btn" onclick="loadQuiz('parametros',this)">📊 Parámetros</button>
+  </div>
+
+  <div class="quiz-area">
+    <div class="quiz-progress">
+      <div class="progress-bar"><div class="progress-fill" id="prog-bar" style="width:0%"></div></div>
+      <div class="progress-text" id="prog-text">0 / 0</div>
+    </div>
+
+    <div id="quiz-body"></div>
+
+    <div class="result-screen" id="result-screen">
+      <div class="score-msg" id="score-msg">¡Completaste el quiz!</div>
+      <div class="score-circle">
+        <div class="score-num" id="score-num">0/0</div>
+        <div class="score-label">correctas</div>
+      </div>
+      <div class="score-sub" id="score-sub"></div>
+      <div style="margin-top:2rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="restartQuiz()">🔄 Repetir quiz</button>
+        <button class="btn btn-outline" onclick="showPage('theory',document.querySelectorAll('nav button')[1])">📚 Revisar teoría</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ PAGE NAVIGATION ═══════════════
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id==='quiz') loadQuiz('all', document.querySelector('.qset-btn'));
+}
+
+// ═══════════════ THEORY TOPICS ═══════════════
+function showTopic(id, btn){
+  document.querySelectorAll('.topic-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.topic-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('topic-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════ QUIZ DATA ═══════════════
+const ALL_QUESTIONS = [
+  // REACTOR
+  {
+    cat:'reactor',
+    q:'¿Cuál es la definición correcta de un Reactor Enzimático (Biorreactor)?',
+    opts:['Un recipiente donde se almacena la enzima a baja temperatura','La unidad de proceso donde se convierte sustrato en producto por acción de una enzima en condiciones controladas','Un equipo que solo funciona a escala industrial con acero inoxidable','Un sistema de fermentación exclusivo para microorganismos'],
+    ans:1,
+    exp:'Un Reactor Enzimático es la unidad de proceso donde ocurre la conversión S → P catalizada por una enzima, bajo condiciones controladas de pH, temperatura, agitación, etc.'
+  },
+  {
+    cat:'reactor',
+    q:'¿Cuáles son las condiciones que se controlan en un biorreactor? (Mejor respuesta)',
+    opts:['Solo temperatura y pH','Solo agitación y flujos','pH, temperatura, agitación, alimentación/flujos, oxígeno disuelto y potencial redox','Solo oxígeno disuelto y potencial redox'],
+    ans:2,
+    exp:'Un reactor enzimático controla múltiples variables: pH, temperatura, agitación, alimentación/flujos, oxígeno disuelto y potencial redox, para garantizar condiciones óptimas de reacción.'
+  },
+  {
+    cat:'reactor',
+    q:'¿Qué tipo de reactor y modalidad de operación se usa en el Laboratorio 5?',
+    opts:['Lecho empacado en modalidad continua','Tanque agitado en modalidad discontinua (batch) con enzima soluble','Lecho fluidizado con enzima inmovilizada','Tanque agitado con ultrafiltración y recirculación'],
+    ans:1,
+    exp:'El Lab 5 usa un RLTA (Reactor por Lote Tanque Agitado) en modalidad discontinua con enzima soluble (β-galactosidasa disuelta directamente en el medio de reacción).'
+  },
+  {
+    cat:'reactor',
+    q:'¿Cuál es la principal ventaja del reactor por lote (batch)?',
+    opts:['Mayor productividad volumétrica que los reactores continuos','Simple, flexible y requiere mínima instrumentación','Menor costo de operación que todos los demás tipos','Permite recuperar la enzima fácilmente para reutilizarla'],
+    ans:1,
+    exp:'El reactor batch es simple y flexible, con mínima instrumentación. Su desventaja es mayor costo de operación y menor productividad volumétrica comparado con reactores continuos.'
+  },
+  {
+    cat:'reactor',
+    q:'¿Para qué tipo de producción es ideal un reactor por lote?',
+    opts:['Producción masiva a bajo costo de productos de bajo valor','Grandes volúmenes de productos commodities','Pequeña producción o productos de alto valor agregado','Producción continua durante meses sin parar'],
+    ans:2,
+    exp:'Los reactores batch se usan para pequeñas producciones o productos de alto valor agregado (como enzimas, fármacos, leche deslactosada), donde la flexibilidad importa más que la productividad.'
+  },
+  {
+    cat:'reactor',
+    q:'¿Dónde deben posicionarse los sensores (electrodo de pH y termocupla) dentro del reactor?',
+    opts:['Directamente sobre el eje del agitador para mejor contacto','Lo más alejado posible del agitador','En la parte superior del líquido siempre','Pegados a la pared de la chaqueta de calefacción'],
+    ans:1,
+    exp:'Los sensores deben posicionarse lo más alejado posible del agitador para evitar interferencias mecánicas y daños al sensor, según el protocolo del laboratorio.'
+  },
+  {
+    cat:'reactor',
+    q:'¿Cuál es la función de la chaqueta (jacket) del reactor?',
+    opts:['Proporcionar agitación al contenido del reactor','Controlar la temperatura del reactor haciendo circular agua caliente o fría alrededor','Almacenar ácido o base para control de pH','Filtrar el producto al final de la reacción'],
+    ans:1,
+    exp:'La chaqueta rodea el reactor y permite circular agua a temperatura controlada (desde el termocirculador), distribuyendo uniformemente el calor o frío en todo el reactor.'
+  },
+  // CINÉTICA
+  {
+    cat:'cinetica',
+    q:'En la ecuación del RLTA: (S₀/Km)·X − ln(1−X) = (k·e/Km)·t, ¿qué representa "X"?',
+    opts:['La concentración de producto en el reactor','La velocidad máxima de la enzima','La conversión del sustrato (fracción transformada)','La cantidad de enzima agregada al reactor'],
+    ans:2,
+    exp:'X es la conversión del sustrato: la fracción (entre 0 y 1) del sustrato inicial que se ha transformado en producto. X=0,9 significa 90% de conversión.'
+  },
+  {
+    cat:'cinetica',
+    q:'¿Qué asunciones se hacen para operar bajo condiciones "ideales" en el Lab 5?',
+    opts:['Flujo pistón, no isotermo, sin restricciones difusionales','Mezcla perfecta, isotermo, sin restricciones difusionales, sin pérdida de actividad','Solo mezcla perfecta','Flujo pistón con temperatura variable'],
+    ans:1,
+    exp:'Las 4 condiciones de idealidad son: 1) Mezcla perfecta (no flujo pistón), 2) Isotermo (T constante = 40°C), 3) Sin restricciones difusionales (enzima soluble), 4) Sin pérdida de actividad catalítica.'
+  },
+  {
+    cat:'cinetica',
+    q:'En el modelo de comportamiento del reactor: η · (k_cat · E(t)) / (F · Km) = f(S₀, X). ¿Qué ocurre con η y E(t) bajo condiciones ideales del Lab 5?',
+    opts:['η vale 0 y E(t) disminuye con el tiempo','η = 1 (sin restricciones difusionales) y E(t) es constante (sin inactivación)','η = 0,5 por pérdidas térmicas y E(t) varía','Ambos parámetros se ignoran completamente'],
+    ans:1,
+    exp:'Bajo idealidad: η = 1 porque no hay restricciones difusionales (enzima soluble), y E(t) = constante porque se asume que no hay inactivación durante el tiempo del experimento.'
+  },
+  {
+    cat:'cinetica',
+    q:'Si S₀ >> Km (concentración de sustrato mucho mayor que Km), ¿cómo se comporta la velocidad de reacción?',
+    opts:['La reacción es de primer orden y la velocidad aumenta linealmente con [S]','La velocidad es prácticamente cero (inhibición)','La reacción es de orden cero: opera a velocidad máxima (Vmax) independiente de [S]','La velocidad depende de forma logarítmica del sustrato'],
+    ans:2,
+    exp:'Cuando S₀ >> Km, el denominador de M-M (Km + S ≈ S) y la velocidad V = Vmax·S/(Km+S) ≈ Vmax. La enzima está saturada de sustrato → orden cero respecto al sustrato.'
+  },
+  {
+    cat:'cinetica',
+    q:'¿Cuál es la función de la ecuación de diseño del RLTA?',
+    opts:['Calcular la temperatura óptima de la enzima','Calcular el volumen de reactor necesario dado E, X deseada y S₀','Predecir cómo varía la conversión en el tiempo para diferentes S₀','Determinar la constante Km experimentalmente'],
+    ans:1,
+    exp:'La Ecuación de Diseño permite calcular el volumen de reacción (VR) que se necesita dado: la cantidad de enzima (E), la conversión deseada (X) y la concentración inicial de sustrato (S₀).'
+  },
+  {
+    cat:'cinetica',
+    q:'¿Cuál es la función de la ecuación de operación del RLTA?',
+    opts:['Calcular el volumen de reactor necesario','Predecir la relación X vs tiempo para una carga enzimática dada a distintos S₀','Determinar la actividad enzimática específica','Calcular la productividad volumétrica'],
+    ans:1,
+    exp:'La Ecuación de Operación sirve para predecir cómo evoluciona la conversión X con el tiempo (curva X vs t), para una carga enzimática (e) dada y distintas concentraciones iniciales de sustrato (S₀).'
+  },
+  // PROTOCOLO
+  {
+    cat:'protocolo',
+    q:'¿Por qué se agrega NaOH 200 mM a los tubos Eppendorf de muestreo?',
+    opts:['Para precipitar la lactosa y facilitar su medición','Para inactivar la enzima y detener la reacción por aumento de pH','Para neutralizar el ácido láctico de la leche','Para diluir la muestra y facilitar su lectura en el espectrofotómetro'],
+    ans:1,
+    exp:'El NaOH 200 mM inactiva la β-galactosidasa porque la enzima deja de funcionar a pH muy alto. Esto detiene la reacción en el momento exacto del muestreo, "congela" la muestra en ese punto del tiempo.'
+  },
+  {
+    cat:'protocolo',
+    q:'¿Cuál es el blanco de reacción (M0) y por qué se toma ANTES de agregar la enzima?',
+    opts:['Una muestra tomada a los 90 min para comparar con el inicio','Una muestra de agua destilada para calibrar el espectrofotómetro','Una muestra de la leche tomada ANTES de agregar enzima, que representa la glucosa natural de la leche','Una mezcla de lactosa pura a concentración conocida'],
+    ans:2,
+    exp:'El blanco M0 es la leche antes de agregar enzima. Representa la glucosa ya presente en la leche (glucosa natural). Permite "restar" este valor de las demás muestras y obtener solo la glucosa producida por hidrólisis enzimática.'
+  },
+  {
+    cat:'protocolo',
+    q:'Para obtener 50 mg/L de enzima en 2 L de leche usando un stock de 1.000 mg/L, ¿qué volumen de stock se debe agregar?',
+    opts:['5 mL','10 mL','100 mL','50 mL'],
+    ans:2,
+    exp:'C₁·V₁ = C₂·V₂ → 1000 mg/L × V₁ = 50 mg/L × 2 L → V₁ = 100/1000 = 0,1 L = 100 mL. Se deben agregar 100 mL del stock enzimático.'
+  },
+  {
+    cat:'protocolo',
+    q:'¿A qué longitud de onda se mide la absorbancia en el método Glucostat?',
+    opts:['340 nm','450 nm','505 nm','620 nm'],
+    ans:2,
+    exp:'El método Glucostat mide la absorbancia a 505 nm. Esta longitud de onda corresponde al color desarrollado por la reacción enzimática-colorimétrica que cuantifica la glucosa presente en la muestra.'
+  },
+  {
+    cat:'protocolo',
+    q:'¿En qué momentos se toman las muestras durante el Lab 5?',
+    opts:['Cada 10 minutos exactos por 90 minutos','A los 2, 4, 6, 8, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90 min','Solo al inicio y al final del experimento','Cada 5 minutos durante 30 minutos'],
+    ans:1,
+    exp:'Los tiempos de muestreo son: 2, 4, 6, 8, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90 minutos. Se toman más seguido al inicio (cuando la reacción cambia rápido) y se espacian al avanzar.'
+  },
+  {
+    cat:'protocolo',
+    q:'¿Cuál es la calibración correcta del electrodo de pH?',
+    opts:['Con solución de glucosa 1 mM y agua destilada','Con buffers de pH 4 y pH 7 (y opcionalmente pH 10 para mayor linealidad)','Con NaOH y HCl diluidos de concentración conocida','Con agua destilada únicamente'],
+    ans:1,
+    exp:'El electrodo de pH se calibra con soluciones buffer estándar: pH 4 y pH 7 por defecto. Para mayor linealidad se puede usar una tercera solución (ej: pH 10). La temperatura también influye en la calibración.'
+  },
+  // PARÁMETROS
+  {
+    cat:'parametros',
+    q:'La conversión X = (Si − S)/Si. Si la [lactosa] inicial es 100 mM y al final del experimento es 15 mM, ¿cuál es la conversión?',
+    opts:['X = 15%','X = 0,85 (85%)','X = 6,67','X = 115%'],
+    ans:1,
+    exp:'X = (100 − 15)/100 = 85/100 = 0,85. Esto significa que el 85% de la lactosa fue hidrolizada por la enzima. El 15% restante permanece sin reaccionar.'
+  },
+  {
+    cat:'parametros',
+    q:'¿Qué mide la "Productividad Específica" (π_esp)?',
+    opts:['La cantidad de producto generado por litro de reactor por minuto','La cantidad de producto generado por gramo de catalizador por unidad de tiempo','La conversión total al final de la reacción','La velocidad máxima de la enzima (Vmax)'],
+    ans:1,
+    exp:'La productividad específica (π_esp = P / (M_cat · t)) indica cuánto producto genera cada gramo de catalizador por unidad de tiempo. Permite comparar la eficiencia de diferentes preparados enzimáticos.'
+  },
+  {
+    cat:'parametros',
+    q:'¿Qué diferencia a la Productividad Volumétrica de la Productividad Específica?',
+    opts:['Son iguales pero con unidades diferentes','La productividad volumétrica no considera la masa de catalizador, solo producto/tiempo','La productividad específica es siempre mayor numéricamente','Solo la productividad volumétrica se puede usar para comparar reactores'],
+    ans:1,
+    exp:'Productividad volumétrica = P/t (no depende de la masa del catalizador). Productividad específica = P/(M_cat·t) (sí depende de la masa del catalizador). La específica compara eficiencia de la enzima; la volumétrica compara el rendimiento del reactor.'
+  },
+  {
+    cat:'parametros',
+    q:'En el ejemplo del cálculo de enzima, si E = 7.627 μmol/min y la actividad específica es 12.000 UI/g, ¿qué masa de enzima se necesita?',
+    opts:['0,063 g','6,36 g','0,636 g','63,6 mg'],
+    ans:2,
+    exp:'masa = E / Act_esp = 7.627 μmol/min ÷ 12.000 μmol/(min·g) = 0,636 g. Hay que agregar 0,636 g del preparado enzimático al reactor.'
+  },
+  {
+    cat:'parametros',
+    q:'¿De dónde proviene la actividad enzimática específica que se usa para calcular cuánta enzima agregar al reactor del Lab 5?',
+    opts:['Se asume siempre 12.000 UI/g para β-galactosidasa','Se busca en el datasheet del fabricante de la enzima','Es la actividad calculada experimentalmente en el laboratorio anterior (Lab 2)','Se calcula a partir de Km y kcat usando parámetros teóricos'],
+    ans:2,
+    exp:'La actividad catalítica a usar en los cálculos es "la determinada en el laboratorio anterior" (Lab 2). Es decir, tu propio dato experimental de actividad específica de la β-galactosidasa, no un valor teórico.'
+  }
+];
+
+// ═══════════════ QUIZ LOGIC ═══════════════
+let currentQ = 0, score = 0, answered = false;
+let quizQuestions = [];
+
+function loadQuiz(cat, btn){
+  document.querySelectorAll('.qset-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  if(cat==='all') quizQuestions = shuffle([...ALL_QUESTIONS]);
+  else quizQuestions = shuffle(ALL_QUESTIONS.filter(q=>q.cat===cat));
+
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('result-screen').classList.remove('show');
+  renderQuestion();
+}
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function renderQuestion(){
+  if(currentQ >= quizQuestions.length){ showResult(); return; }
+  const q = quizQuestions[currentQ];
+  const pct = ((currentQ)/quizQuestions.length*100).toFixed(0);
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-text').textContent = (currentQ+1)+' / '+quizQuestions.length;
+
+  const letters = ['A','B','C','D'];
+  const opts = q.opts.map((o,i)=>`
+    <div class="option" onclick="selectOption(this,${i},${q.ans})" data-idx="${i}">
+      <span class="option-letter">${letters[i]}</span>
+      ${o}
+    </div>
+  `).join('');
+
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="question-card">
+      <div class="question-number">Pregunta ${currentQ+1} de ${quizQuestions.length}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">${opts}</div>
+      <div class="explanation" id="exp-box"><strong>💡 Explicación:</strong> ${q.exp}</div>
+    </div>
+    <div class="quiz-nav">
+      <span></span>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente →</button>
+    </div>
+  `;
+  answered = false;
+}
+
+function selectOption(el, idx, ans){
+  if(answered) return;
+  answered = true;
+  document.querySelectorAll('.option').forEach(o=>{
+    o.classList.add('disabled');
+    const i = parseInt(o.dataset.idx);
+    if(i===ans) o.classList.add('correct');
+    else if(i===idx && idx!==ans) o.classList.add('wrong');
+  });
+  if(idx===ans) score++;
+  document.getElementById('exp-box').classList.add('show');
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion(){
+  currentQ++;
+  renderQuestion();
+}
+
+function showResult(){
+  document.getElementById('quiz-body').innerHTML = '';
+  document.getElementById('prog-bar').style.width = '100%';
+  document.getElementById('prog-text').textContent = quizQuestions.length+' / '+quizQuestions.length;
+
+  const rs = document.getElementById('result-screen');
+  rs.classList.add('show');
+  const pct = Math.round(score/quizQuestions.length*100);
+  document.getElementById('score-num').textContent = score+'/'+quizQuestions.length;
+
+  let msg, sub;
+  if(pct>=90){ msg='🏆 ¡Excelente! Dominas la materia.'; sub='Estás muy bien preparado para la prueba.'; }
+  else if(pct>=70){ msg='👍 ¡Muy bien! Buen manejo del contenido.'; sub='Repasa los temas donde fallaste.'; }
+  else if(pct>=50){ msg='📖 Vas por buen camino.'; sub='Revisa la sección de Teoría y Protocolo antes de la prueba.'; }
+  else { msg='💪 Hay que repasar más.'; sub='Te recomiendo revisar toda la teoría y el protocolo paso a paso.'; }
+
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-sub').textContent = sub;
+}
+
+function restartQuiz(){
+  const activeBtn = document.querySelector('.qset-btn.active');
+  const cat = activeBtn ? activeBtn.onclick.toString().match(/'(\w+)'/)?.[1] || 'all' : 'all';
+  loadQuiz(cat, activeBtn);
+  document.getElementById('result-screen').classList.remove('show');
+}
+
+// Init
+loadQuiz('all', null);
+</script>
+</body>
+</html>

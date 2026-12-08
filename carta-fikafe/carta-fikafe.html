@@ -112,7 +112,7 @@ dialog .tx{padding:18px 22px 22px}
 dialog h3{margin:0;font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--choc)}
 dialog p{margin:8px 0 12px;color:var(--soft)}
 dialog .price{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--cream);font-size:16px}
-dialog .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:24px;color:var(--choc);box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}
+dialog .x{position:absolute;z-index:5;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:24px;color:var(--choc);box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}
 [hidden]{display:none!important}
 @media(max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -360,7 +360,8 @@ document.addEventListener('click',e=>{
   if(k&&cur){const [n,d,p,img]=cur.it.filter(x=>x[3])[+k.dataset.i];$('#dimg').src=IMG[img];$('#dimg').alt=n;$('#dn').textContent=n;$('#dp').textContent=money(p);$('#dd').textContent=d;$('#dlg').showModal()}
 });
 $('#back').onclick=()=>{location.hash='inicio'};
-$('#dx').onclick=()=>$('#dlg').close();
+$('#dx').addEventListener('click',e=>{e.stopPropagation();$('#dlg').close()});
+$('#dlg').addEventListener('close',()=>{$('#dimg').removeAttribute('src')});
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
 window.addEventListener('hashchange',route);
 route();
